@@ -100,10 +100,13 @@ body.verberg{cursor:none}
 
 /* nieuws */
 .nieuws .kop{font-size:clamp(30px,min(6cqw,12cqh),96px);line-height:1.08;font-weight:700;letter-spacing:0;margin:min(3cqw,5cqh) 0 0;text-wrap:balance}
+.nieuws .uitleg{font-size:clamp(20px,min(2.6cqw,5.5cqh),38px);line-height:1.3;margin-top:.55em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .nieuws .wanneer{font-size:clamp(20px,min(2.6cqw,6cqh),34px);color:var(--zacht);margin-top:.6em}
 .nieuws .ook{margin:auto 0 min(3cqw,5cqh);padding:0;list-style:none;border-top:2px solid var(--lijn)}
 .nieuws .ook li{font-size:clamp(20px,min(2.6cqw,5cqh),34px);padding:.55em 0;border-bottom:2px solid var(--lijn);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@container (max-height: 560px){ .nieuws .ook{display:none} .nieuws .voortgang{margin-top:auto} }
+@container (max-height: 560px){ .nieuws .ook{display:none} .nieuws .voortgang{margin-top:auto} .nieuws .uitleg{-webkit-line-clamp:2} }
+@container (max-height: 760px){ .nieuws.met-uitleg .ook{display:none} .nieuws.met-uitleg .voortgang{margin-top:auto} }
+@container (max-height: 300px){ .nieuws .uitleg{display:none} }
 
 /* tekst en logo */
 .tekstblok{justify-content:center}
@@ -425,7 +428,8 @@ body.verberg{cursor:none}
         w.classList.add("uit");
         later(() => {
           const tijd = it.datum && !isNaN(new Date(it.datum)) ? new Date(it.datum).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : "";
-          w.innerHTML = `<div class="kop">${esc(it.titel)}</div>${tijd ? `<div class="wanneer">${tijd}</div>` : ""}`;
+          bin.classList.toggle("met-uitleg", !!it.uitleg);
+          w.innerHTML = `<div class="kop">${esc(it.titel)}</div>${it.uitleg ? `<div class="uitleg">${esc(it.uitleg)}</div>` : ""}${tijd ? `<div class="wanneer">${tijd}</div>` : ""}`;
           ook.innerHTML = items.length > 3 ? volgende.map(x => `<li>${esc(x.titel)}</li>`).join("") : "";
           w.classList.remove("uit"); start();
         }, 600);

@@ -125,7 +125,18 @@ function tekst(s) {
   return (s || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
     .replace(/\s+/g, " ").trim();
+}
+/* Korte uitleg bij een kop: omschrijving zonder HTML, afgekapt op een hele zin (max. ±280 tekens) */
+function uitlegVan(b, titel) {
+  const ruw = (b.match(/<(description|summary|content:encoded|content)\b[^>]*>([\s\S]*?)<\/\1>/) || [])[2] || "";
+  let t = tekst(tekst(ruw)); /* twee keer: sommige feeds zetten HTML als &lt;p&gt; in de omschrijving */
+  if (!t || t === titel) return "";
+  if (t.startsWith(titel)) t = t.slice(titel.length).replace(/^[\s:.\-–—]+/, "");
+  if (t.length <= 280) return t;
+  const stuk = t.slice(0, 280), zin = Math.max(stuk.lastIndexOf(". "), stuk.lastIndexOf("! "), stuk.lastIndexOf("? "));
+  return zin > 120 ? stuk.slice(0, zin + 1) : stuk.slice(0, stuk.lastIndexOf(" ")) + "…";
 }
 function leesFeed(xml) {
   const items = [];
@@ -135,7 +146,7 @@ function leesFeed(xml) {
     const b = m[0];
     const titel = tekst((b.match(/<title\b[^>]*>([\s\S]*?)<\/title>/) || [])[1]);
     const datum = (b.match(/<(pubDate|published|updated|dc:date)\b[^>]*>([\s\S]*?)<\/\1>/) || [])[2] || "";
-    if (titel) items.push({ titel, datum: tekst(datum) });
+    if (titel) items.push({ titel, datum: tekst(datum), uitleg: uitlegVan(b, titel) });
   }
   const bron = tekst((xml.match(/<title\b[^>]*>([\s\S]*?)<\/title>/) || [])[1]);
   return { bron, items };
@@ -541,7 +552,7 @@ async function api(req, env, url, ctx) {
     const toegestaan = s ? feedsVan(s) : [];
     const voorbeeld = (await magBewerken(req, env)) && /^https?:\/\//.test(feed);
     if (!toegestaan.includes(feed) && !voorbeeld) return fout("Deze nieuwsbron hoort niet bij dit scherm", 403);
-    const cache = caches.default, sleutel = new Request("https://nieuws.cache/v2/" + encodeURIComponent(feed));
+    const cache = caches.default, sleutel = new Request("https://nieuws.cache/v3/" + encodeURIComponent(feed));
     let r = await cache.match(sleutel);
     if (!r) {
       const reserve = "nieuws:" + (await sha(feed)).slice(0, 24);
