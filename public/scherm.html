@@ -254,9 +254,12 @@ body.verberg{cursor:none}
 .feest{position:absolute;inset:0;pointer-events:none;z-index:50}
 .feest-slinger{position:absolute;left:0;top:0}
 .thema-donker .feest-slinger>path:first-child{stroke:#fff}
-.feest-hoek{position:absolute;right:8px;bottom:var(--feest-onder,4px)}
-.feest-label{position:absolute;right:160px;bottom:calc(var(--feest-onder,4px) + 10px);background:var(--geel);color:#1e1e1e;font-weight:700;font-size:28px;padding:10px 26px;border-radius:999px;box-shadow:0 2px 0 rgba(30,30,30,.12)}
-.staand .feest-label{right:150px;max-width:620px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feest-hoek{position:absolute;right:8px;bottom:var(--feest-onder,4px);overflow:visible}
+.vimo-wieg{transform-box:fill-box;transform-origin:50% 100%;animation:vimowieg 3.2s ease-in-out infinite alternate}
+@keyframes vimowieg{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.vimo-wieg{animation:none}}
+.feest-label{position:absolute;right:260px;bottom:calc(var(--feest-onder,4px) + 10px);background:var(--geel);color:#1e1e1e;font-weight:700;font-size:28px;padding:10px 26px;border-radius:999px;box-shadow:0 2px 0 rgba(30,30,30,.12)}
+.staand .feest-label{right:250px;max-width:570px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thema-geel .feest-label{background:#fff}
 .feest-label.inbalk{bottom:auto;right:auto;top:48px;left:50%;transform:translateX(-50%);font-size:32px}
 .tfeest .in{align-items:center;text-align:center}
@@ -646,10 +649,12 @@ body.verberg{cursor:none}
       h("div", "tinhoud tweetje t-s", o, `<div class="in"><p class="groot">${markeer(m.kop)}</p><p class="klein">${markeer(m.tekst)}</p></div>`);
       h("div", "feest", o, randVan(r, huidig));
       if (r.feest.streepjes) { const u = STREEP(r.feest.streepjes); o.querySelectorAll('img[src="/img/streepjes.png"]').forEach(i => { i.src = u; }); }
-      const kl = m.vallen === "pepernoot" ? ["#b8733d", "#a0612f", "#c98a4f"] : KLEUREN;
+      const rond = m.vallen === "pepernoot" || m.vallen === "sneeuw";
+      const kl = m.vallen === "pepernoot" ? ["#b8733d", "#a0612f", "#c98a4f"] : m.vallen === "sneeuw" ? ["#ffffff", "#e6f4fb", "#d3eaf6"] : KLEUREN;
       for (let i = 0; i < 12; i++) {
-        const v = h("i", "valt", o), g = m.vallen === "pepernoot" ? 26 + (i % 3) * 8 : 18;
-        Object.assign(v.style, { left: (4 + i * 8 + (i % 2) * 3) + "%", width: g + "px", height: (m.vallen === "pepernoot" ? g : g * .55) + "px", background: kl[i % kl.length], borderRadius: m.vallen === "pepernoot" ? "50%" : "3px", animationDelay: ((i * 37) % 11) / 4 + "s", zIndex: 4 });
+        const v = h("i", "valt", o), g = m.vallen === "pepernoot" ? 26 + (i % 3) * 8 : m.vallen === "sneeuw" ? 16 + (i % 3) * 6 : 18;
+        Object.assign(v.style, { left: (4 + i * 8 + (i % 2) * 3) + "%", width: g + "px", height: (rond ? g : g * .55) + "px", background: kl[i % kl.length], borderRadius: rond ? "50%" : "3px", animationDelay: ((i * 37) % 11) / 4 + "s", zIndex: 4 });
+        if (m.vallen === "sneeuw") v.style.boxShadow = "0 0 0 1.5px rgba(30,30,30,.12)";
       }
     },
     tekst(o, k) {

@@ -10,7 +10,24 @@ test("Sinterklaas van 12 nov t/m 5 dec", () => {
   assert.strictEqual(VF.actiefFeest(d(2026, 11, 12), AAN).feest.id, "sinterklaas");
   assert.strictEqual(VF.actiefFeest(d(2026, 12, 5), AAN).feest.id, "sinterklaas");
   assert.strictEqual(VF.actiefFeest(d(2026, 11, 11), AAN), null);
-  assert.strictEqual(VF.actiefFeest(d(2026, 12, 6), AAN), null);
+  assert.strictEqual(VF.actiefFeest(d(2026, 12, 6), AAN).feest.id, "kerst");
+});
+
+test("Kerst van 6 dec t/m 1 jan", () => {
+  assert.strictEqual(VF.actiefFeest(d(2026, 12, 6), AAN).feest.id, "kerst");
+  assert.strictEqual(VF.actiefFeest(d(2026, 12, 25), AAN).feest.id, "kerst");
+  assert.strictEqual(VF.actiefFeest(d(2027, 1, 1), AAN).feest.id, "kerst");
+  assert.strictEqual(VF.actiefFeest(d(2027, 1, 2), AAN), null);
+  assert.strictEqual(VF.actiefFeest(d(2026, 7, 1), {}, "kerst").feest.id, "kerst");
+});
+
+test("Vimo staat in de hoek en blijft geel op het gele thema", () => {
+  for (const f of [...VF.FEESTEN, VF.VERJAARDAG]) {
+    const html = f.rand(false);
+    assert.match(html, /vimo-wieg/);
+    assert.match(html, /#fbb901/);
+  }
+  assert.match(VF.FEESTEN.find(f => f.id === "sinterklaas").rand(false), /#c8102e/);
 });
 
 test("uit of niet ingesteld = geen feest", () => {
