@@ -812,7 +812,8 @@ body.verberg{cursor:none}
   }
 
   /* ===== feestthema ===== */
-  const STREEP = k => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 46">${k.map((c, i) => `<path d="M${i * 24 + 10} 46 L${i * 24 + 28} 0 H${i * 24 + 40} L${i * 24 + 22} 46Z" fill="${c}"/>`).join("")}</svg>`);
+  /* zelfde maten als /img/streepjes.png (100×48): vier schuine strepen, alle vier helemaal in beeld */
+  const STREEP = k => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 48">${k.map((c, i) => { const x = 1 + i * 21.3; return `<path d="M${x} 48 L${x + 25} 0 H${x + 34.5} L${x + 9.5} 48Z" fill="${c}"/>`; }).join("")}</svg>`);
   /* op een gele achtergrond wordt het geel van de versiering wit */
   const randVan = (r, s) => { const html = r.feest.rand(staand); return s && s.thema === "geel" ? html.replace(/#fbb900/gi, "#ffffff") : html; };
   const feestSleutel = r => r ? r.feest.id + ":" + (r.naam || "") : "";
