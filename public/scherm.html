@@ -227,6 +227,10 @@ body.verberg{cursor:none}
   .tproduct .uitleg{font-size:min(5cqw,3.2cqh)} .tproduct ul{font-size:min(4.4cqw,2.8cqh)}
 }
 .staand .tussen .balk{padding-top:42px}
+/* filmpje tussendoor: YouTube schermvullend */
+.tussen.tvideo{z-index:70;background:#000}
+.tvideo iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.tvideo .voortgang{z-index:4}
 /* countdown */
 .tcount .in{justify-content:center}
 .tcount .telrij{display:flex;align-items:baseline;gap:.25em;line-height:.9;margin:0 0 min(3cqw,4cqh)}
@@ -279,6 +283,7 @@ body.verberg{cursor:none}
 <div id="screen"></div>
 <script src="/gedeeld.js"></script>
 <script src="/feest.js"></script>
+<script src="/filmpje.js"></script>
 <script src="/vimo2d.js"></script>
 <script src="/weer.js"></script>
 <script src="/demos.js"></script>
@@ -696,6 +701,7 @@ body.verberg{cursor:none}
       const eind = new Date((k.eind || k.datum || "") + "T23:59:59"); return !isNaN(eind) && eind >= new Date();
     };
     elke(() => {
+      if (scr.querySelector(".tvideo")) return;
       for (let p = 0; p < kaarten.length; p++) { const k = kaarten[i++ % kaarten.length]; if (geldig(k)) { toonTussendoor(k, sec); return; } }
     }, ms);
   }
@@ -712,7 +718,7 @@ body.verberg{cursor:none}
     st.setProperty("--bg", th.bg); st.setProperty("--kaart", th.kaart); st.setProperty("--ink", th.ink); st.setProperty("--zacht", th.zacht); st.setProperty("--lijn", th.lijn);
     scr.style.background = th.bg;
 
-    if (s.sjabloon === "welkom") { tekenWelkom(s); tussendoor(s); feest(s); return; }
+    if (s.sjabloon === "welkom") { tekenWelkom(s); tussendoor(s); feest(s); filmpje(s); return; }
     if (s.balk && s.balk.aan) {
       const bk = h("div", "balk", scr);
       if (s.balk.logo !== false) bk.innerHTML = `<img class="logo" src="/img/logo.png" alt="Vanerum"><img class="str" src="/img/streepjes.png" alt="">`;
@@ -748,6 +754,51 @@ body.verberg{cursor:none}
     }
     tussendoor(s);
     feest(s);
+    filmpje(s);
+  }
+
+  /* ===== filmpje tussendoor: YouTube op vaste momenten schermvullend ===== */
+  function toonFilmpje(c, ms) {
+    const id = VFI.youtubeId(c.youtube);
+    if (!id || scr.querySelector(".tvideo")) return;
+    ms = Math.max(5000, ms || VFI.duurMs(c));
+    const o = h("div", "tussen tvideo", scr), n0 = timers.length;
+    const geluid = !!c.geluid, start = Math.max(0, Math.round(+c.start || 0));
+    const f = h("iframe", "", o);
+    f.allow = "autoplay; encrypted-media"; f.title = "Filmpje";
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=${geluid ? 0 : 1}&loop=1&playlist=${id}&start=${start}&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    /* met geluid: staat de tv dat niet toe (filmpje blijft stilstaan), dan alsnog zonder geluid afspelen */
+    let speelt = false;
+    const stuurYt = (func) => { try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: [] }), "*"); } catch (e) {} };
+    const luister = e => {
+      if (e.source !== f.contentWindow || typeof e.data !== "string") return;
+      try { const d = JSON.parse(e.data); const st = d.info && (typeof d.info === "object" ? d.info.playerState : d.info); if (st === 1) speelt = true; } catch (x) {}
+    };
+    addEventListener("message", luister);
+    f.addEventListener("load", () => { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (e) {} });
+    if (geluid) later(() => { if (!speelt) { stuurYt("mute"); stuurYt("playVideo"); } }, 6000);
+    const mijn = timers.slice(n0);
+    const voort = voortgang(o, ms / 1000);
+    later(() => { o.classList.add("aan"); voort(); }, 600);
+    later(() => {
+      o.classList.remove("aan");
+      later(() => { removeEventListener("message", luister); o.remove(); mijn.forEach(t => { clearTimeout(t); clearInterval(t); const i = timers.indexOf(t); if (i >= 0) timers.splice(i, 1); }); }, 900);
+    }, 600 + ms);
+  }
+  function filmpje(s) {
+    const c = s.filmpje;
+    if (VOORBEELD || !c || !c.aan || !VFI.youtubeId(c.youtube)) return;
+    const plan = () => {
+      const nu = new Date(), bezig = VFI.bezigSinds(nu, c);
+      if (bezig) {
+        const rest = VFI.duurMs(c) - (nu - bezig);
+        if (rest > 5000) { toonFilmpje(c, rest); later(plan, rest + 3000); return; }
+      }
+      const v = VFI.volgende(nu, c);
+      /* hooguit elke 10 minuten opnieuw rekenen, dan blijft het kloppen als de tv even sliep */
+      if (v) later(plan, Math.min(v - nu + 300, 10 * 60000));
+    };
+    plan();
   }
 
   /* ===== feestthema ===== */
@@ -837,6 +888,11 @@ body.verberg{cursor:none}
     addEventListener("message", e => {
       if (e.origin !== location.origin || !e.data || e.data.type !== "toonTussendoor") return;
       toonTussendoor(e.data.kaart, e.data.duur);
+    });
+    addEventListener("message", e => {
+      if (e.origin !== location.origin || !e.data || e.data.type !== "toonFilmpje") return;
+      const oud = scr.querySelector(".tvideo"); if (oud) oud.remove();
+      toonFilmpje(e.data.filmpje, e.data.duur * 1000);
     });
     parent.postMessage({ type: "klaar" }, location.origin);
   } else if (!ID) {

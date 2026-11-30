@@ -286,6 +286,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--geel);outline-of
 
 <script src="/demos.js"></script>
 <script src="/feest.js"></script>
+<script src="/filmpje.js"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
@@ -729,6 +730,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--geel);outline-of
     }
 
     tussenFormulier(f, s);
+    filmpjeFormulier(f, s);
     feestFormulier(f, s);
 
     const ob = document.createElement("div"); ob.className = "opslaanbalk";
@@ -841,6 +843,60 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--geel);outline-of
     });
     vb.appendChild(mk);
     b.insertAdjacentHTML("beforeend", `<div class="hulp">Het voorbeeld verandert alleen hier in de editor, niet op de tv.</div>`);
+  }
+
+  /* ===== Filmpje tussendoor: YouTube op vaste momenten schermvullend ===== */
+  function filmpjeFormulier(f, s) {
+    if (!s.filmpje || typeof s.filmpje !== "object") s.filmpje = VFI.FILMPJE_STD();
+    const c = Object.assign(VFI.FILMPJE_STD(), s.filmpje); s.filmpje = c;
+    const b = blok(f, "Filmpje tussendoor (YouTube)", "var(--lichtblauw)");
+    b.insertAdjacentHTML("beforeend", `<div class="hulp" style="margin-bottom:8px">Op vaste momenten speelt een YouTube-filmpje schermvullend over de indeling, bijvoorbeeld elk uur twee minuten. Daarna komt de indeling vanzelf terug. Tussendoorkaarten wachten zolang het filmpje speelt.</div>`);
+    const delen = document.createElement("div");
+    const la = vinkje(b, c, "aan", "Filmpje op vaste momenten afspelen", () => { delen.hidden = !c.aan; });
+    if (c.aan !== true) la.firstChild.checked = false;
+    b.appendChild(delen); delen.hidden = !c.aan;
+
+    const yt = veld(delen, "YouTube-link", invoer(c, "youtube", "url", { placeholder: "https://www.youtube.com/watch?v=…" }));
+    const ytHulp = document.createElement("div"); ytHulp.className = "hulp"; yt.parentNode.appendChild(ytHulp);
+
+    const wanneerDelen = {};
+    const wissel = () => { wanneerDelen.elke.hidden = c.modus === "tijden"; wanneerDelen.tijden.hidden = c.modus !== "tijden"; };
+    veld(delen, "Wanneer?", keuze(c, "modus", [["elke", "Elke … minuten (vanaf het hele uur)"], ["tijden", "Op vaste tijden"]], wissel));
+    wanneerDelen.elke = veld(delen, "Elke … minuten", invoer(c, "elke", "number", { min: 5, max: 1440, step: 5 }), "Telt vanaf middernacht: 60 = elk heel uur (10.00, 11.00 …), 30 = elk heel en half uur.").parentNode;
+    wanneerDelen.tijden = veld(delen, "Tijden", invoer(c, "tijden", "text", { maxLength: 200, placeholder: "10:00, 12:30, 15:00" }), "Scheid de tijden met komma's.").parentNode;
+    wissel();
+
+    const r1 = document.createElement("div"); r1.className = "rij2"; delen.appendChild(r1);
+    veld(r1, "Alleen vanaf (mag leeg)", invoer(c, "van", "time")).style.cssText = "width:100%;box-sizing:border-box";
+    veld(r1, "Tot en met (mag leeg)", invoer(c, "tot", "time")).style.cssText = "width:100%;box-sizing:border-box";
+    const r2 = document.createElement("div"); r2.className = "rij2"; delen.appendChild(r2);
+    veld(r2, "Hoelang (minuten)", invoer(c, "duur", "number", { min: 0.5, max: 60, step: 0.5 }));
+    veld(r2, "Beginnen bij (seconden)", invoer(c, "start", "number", { min: 0, step: 1 }));
+    const lg = vinkje(delen, c, "geluid", "Met geluid");
+    if (c.geluid !== true) lg.firstChild.checked = false;
+    delen.insertAdjacentHTML("beforeend", `<div class="hulp">Niet elke tv mag uit zichzelf geluid afspelen. Lukt het niet, dan speelt het filmpje alsnog zonder geluid. Is het filmpje korter dan de ingestelde tijd, dan begint het opnieuw.</div>`);
+
+    const info = document.createElement("div"); info.className = "hulp"; info.style.cssText = "margin-top:10px;font-weight:700"; delen.appendChild(info);
+    const bk = document.createElement("button"); bk.type = "button"; bk.className = "knop licht klein"; bk.style.marginTop = "8px"; bk.textContent = "Bekijk in het voorbeeld (15 s)";
+    bk.addEventListener("click", () => {
+      const w = $("voorbeeld").contentWindow;
+      if (w && voorbeeldKlaar) w.postMessage({ type: "toonFilmpje", filmpje: JSON.parse(JSON.stringify(c)), duur: Math.min(15, VFI.duurMs(c) / 1000) }, location.origin);
+    });
+    delen.appendChild(bk);
+
+    const ververs = () => {
+      const id = VFI.youtubeId(c.youtube);
+      ytHulp.innerHTML = !c.youtube ? "Plak de link van een filmpje (ook youtu.be of Shorts)." : id ? "✓ Filmpje gevonden" : `<span style="color:var(--fout)">✕ Dit is geen YouTube-link</span>`;
+      bk.disabled = !id;
+      const elke = +c.elke || 60, duur = VFI.duurMs(c) / 60000;
+      const v = VFI.volgende(new Date(), Object.assign({}, c, { aan: true }));
+      const dag = d => { const n = new Date(); n.setHours(0, 0, 0, 0); const x = new Date(d); x.setHours(0, 0, 0, 0); const k = Math.round((x - n) / 864e5); return k === 0 ? "vandaag" : k === 1 ? "morgen" : x.toLocaleDateString("nl-NL", { weekday: "long" }); };
+      let t = !id ? "" : v ? `Volgende keer: ${dag(v)} om ${v.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}` : "Met deze instellingen speelt het filmpje nooit.";
+      if (id && c.modus !== "tijden" && duur >= elke) t += ` · Let op: het filmpje duurt even lang als de tijd ertussen, dus het speelt steeds.`;
+      info.textContent = t;
+    };
+    b.addEventListener("input", ververs); b.addEventListener("change", ververs);
+    ververs();
   }
 
   /* ===== Tussendoor: af en toe een volledig scherm ===== */
