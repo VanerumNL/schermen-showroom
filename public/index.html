@@ -706,6 +706,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--geel);outline-of
       vinkje(bkDelen, s.balk, "logo", "Logo");
       vinkje(bkDelen, s.balk, "klok", "Klok met datum");
       veld(bkDelen, "Titel in het midden (mag leeg)", invoer(s.balk, "titel", "text", { maxLength: 60, placeholder: "Bijv. Welkom in de *showroom*" }), "Zet *sterretjes* om een woord voor een gele markering.");
+      schoollogoVeld(bkDelen, s.balk, "Komt naast de titel in de balk, bijv. Welkom *OBS De Moespot!* met het logo ernaast. Zonder titel staat het logo in het midden.");
 
       const bd = blok(f, "Band onderaan", "var(--lila)");
       vinkje(bd, s, "wifi", "Wifi-QR-code in de gele band (met kleine “Wifi” erboven)");
@@ -794,7 +795,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--geel);outline-of
   }
 
   /* logo van de bezoekende school, naast de welkomstitel */
-  function schoollogoVeld(ouder, w) {
+  function schoollogoVeld(ouder, w, uitleg) {
     const wrap = document.createElement("div");
     const toon = document.createElement("div"); toon.className = "schoollogo-toon";
     const st = document.createElement("div"); st.className = "hulp";
@@ -816,7 +817,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--geel);outline-of
         const blob = await verklein(fl);
         const d = await api("/api/media", { method: "POST", body: blob, headers: { "content-type": blob.type, "x-naam": encodeURIComponent(fl.name) } });
         if (fotoBieb) fotoBieb.unshift({ id: d.id, url: d.url, naam: d.naam });
-        w.schoollogo = d.url; teken(); stuur(); st.textContent = "Klaar. Het logo staat naast de titel.";
+        w.schoollogo = d.url; teken(); stuur(); st.textContent = "Klaar. Het logo staat in het voorbeeld.";
       } catch (err) { st.textContent = ""; toast(fl.name + ": " + err.message); }
       bestand.value = "";
     });
@@ -827,7 +828,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--geel);outline-of
     const knoppen = document.createElement("div"); knoppen.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
     knoppen.append(bestand, kies, weg); rij.append(toon, knoppen);
     wrap.append(rij, bieb, st);
-    veld(ouder, "Logo van de school (mag leeg)", wrap, "Komt naast de titel, bijv. Welkom *OBS De Moespot!* met het logo ernaast. Een png of svg met lichte of doorzichtige achtergrond werkt het mooist.");
+    veld(ouder, "Logo van de school (mag leeg)", wrap, uitleg || "Komt naast de titel, bijv. Welkom *OBS De Moespot!* met het logo ernaast. Een png of svg met lichte of doorzichtige achtergrond werkt het mooist.");
     teken();
   }
 
