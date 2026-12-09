@@ -122,6 +122,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--geel);outline-of
 .fotolijst.bieb div.aan{outline-color:var(--zwart);box-shadow:0 0 0 5px var(--geel)}
 .fotolijst.bieb div.aan::after{content:"✓";position:absolute;left:5px;bottom:5px;width:22px;height:22px;border-radius:50%;background:var(--geel);color:var(--zwart);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 .fotolijst.bieb .prul{opacity:0;transition:opacity .15s}
+.schoollogo-toon{width:96px;height:96px;flex:none;border-radius:10px;background:#fff;border:1px solid #e4e2dd;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box;text-align:center}
+.schoollogo-toon img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.fotolijst.logobieb div{background:#fff}
+.fotolijst.logobieb img{object-fit:contain}
 .fotolijst.bieb div:hover .prul,.fotolijst.bieb .prul:focus{opacity:1}
 .zoekresultaten{display:flex;flex-direction:column;gap:4px;margin-top:6px}
 .zoekresultaten button{text-align:left;border:1.5px solid var(--lijn);background:#fff;border-radius:8px;padding:7px 10px;cursor:pointer}
@@ -776,6 +780,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--geel);outline-of
     const b1 = blok(f, "Welkomstekst");
     veld(b1, "Titel", invoer(w, "titel", "text", { maxLength: 60 }), "Zet *sterretjes* om een woord voor de gele markering, zoals *Vanerum!*");
     veld(b1, "Ondertitel", invoer(w, "ondertitel", "textarea", { maxLength: 160 }));
+    schoollogoVeld(b1, w);
     vinkje(b1, w, "klok", "Klok met datum rechtsboven");
     const b2 = blok(f, "Wist u dat…", "var(--lichtblauw)");
     const ta = document.createElement("textarea"); ta.style.minHeight = "190px"; ta.value = w.weetjes.join("\n");
@@ -786,6 +791,44 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--geel);outline-of
     const tz = document.createElement("textarea"); tz.style.minHeight = "170px"; tz.value = w.zinnen.join("\n");
     tz.addEventListener("input", () => { w.zinnen = tz.value.split("\n").map(x => x.trim()); stuur(); });
     veld(b3, "Wat zegt Vimo? (één zin per regel)", tz, "Vimo doet steeds een andere beweging: zwaaien, wijzen, op de kubus springen, balanceren… Een lege regel betekent: even niets zeggen.");
+  }
+
+  /* logo van de bezoekende school, naast de welkomstitel */
+  function schoollogoVeld(ouder, w) {
+    const wrap = document.createElement("div");
+    const toon = document.createElement("div"); toon.className = "schoollogo-toon";
+    const st = document.createElement("div"); st.className = "hulp";
+    const bestand = document.createElement("input"); bestand.type = "file"; bestand.accept = "image/png,image/jpeg,image/webp,image/svg+xml,image/gif";
+    const weg = document.createElement("button"); weg.type = "button"; weg.className = "knop licht klein"; weg.textContent = "Logo weghalen";
+    const kies = document.createElement("button"); kies.type = "button"; kies.className = "knop licht klein"; kies.textContent = "Kies uit bibliotheek";
+    const bieb = document.createElement("div"); bieb.className = "fotolijst bieb logobieb"; bieb.hidden = true;
+    const teken = () => {
+      toon.innerHTML = w.schoollogo ? `<img src="${esc(w.schoollogo)}" alt="Logo van de school">` : `<span class="hulp" style="margin:0">Nog geen logo</span>`;
+      weg.hidden = !w.schoollogo;
+      if (!bieb.hidden) bieb.innerHTML = fotoBieb === null ? `<p class="hulp" style="grid-column:1/-1;margin:0">Bibliotheek laden…</p>`
+        : fotoBieb.length ? fotoBieb.map(x => `<div class="${w.schoollogo === x.url ? "aan" : ""}" data-url="${esc(x.url)}" title="${esc(x.naam)}"><img src="${esc(x.url)}" alt="" loading="lazy"></div>`).join("")
+        : `<p class="hulp" style="grid-column:1/-1;margin:0">Nog niets geüpload.</p>`;
+    };
+    bestand.addEventListener("change", async () => {
+      const fl = bestand.files[0]; if (!fl) return;
+      st.textContent = "Uploaden…";
+      try {
+        const blob = await verklein(fl);
+        const d = await api("/api/media", { method: "POST", body: blob, headers: { "content-type": blob.type, "x-naam": encodeURIComponent(fl.name) } });
+        if (fotoBieb) fotoBieb.unshift({ id: d.id, url: d.url, naam: d.naam });
+        w.schoollogo = d.url; teken(); stuur(); st.textContent = "Klaar. Het logo staat naast de titel.";
+      } catch (err) { st.textContent = ""; toast(fl.name + ": " + err.message); }
+      bestand.value = "";
+    });
+    weg.addEventListener("click", () => { w.schoollogo = ""; st.textContent = ""; teken(); stuur(); });
+    kies.addEventListener("click", () => { bieb.hidden = !bieb.hidden; if (!bieb.hidden && fotoBieb === null) laadBieb().then(teken); teken(); });
+    bieb.addEventListener("click", e => { const g = e.target.closest("[data-url]"); if (!g) return; w.schoollogo = w.schoollogo === g.dataset.url ? "" : g.dataset.url; teken(); stuur(); });
+    const rij = document.createElement("div"); rij.style.cssText = "display:flex;gap:12px;align-items:center;flex-wrap:wrap";
+    const knoppen = document.createElement("div"); knoppen.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;align-items:center";
+    knoppen.append(bestand, kies, weg); rij.append(toon, knoppen);
+    wrap.append(rij, bieb, st);
+    veld(ouder, "Logo van de school (mag leeg)", wrap, "Komt naast de titel, bijv. Welkom *OBS De Moespot!* met het logo ernaast. Een png of svg met lichte of doorzichtige achtergrond werkt het mooist.");
+    teken();
   }
 
 

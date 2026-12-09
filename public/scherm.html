@@ -158,6 +158,11 @@ body.verberg{cursor:none}
 .wk .tekst{position:absolute;left:110px;top:250px;width:860px}
 .wk h1{margin:0;font-weight:700;font-size:150px;line-height:.98;letter-spacing:0;text-wrap:balance}
 .wk .sub{margin:34px 0 0;font-size:46px;line-height:1.25;color:#2e3033}
+.wk .titelrij{display:flex;align-items:center;gap:40px}
+.wk .titelrij h1{flex:1;min-width:0}
+.wk .met-logo h1{font-size:112px;line-height:1.02}
+.wk .schoollogo{flex:none;width:220px;height:220px;box-sizing:border-box;padding:22px;background:#fff;border-radius:28px;box-shadow:0 2px 0 rgba(30,30,30,.05);display:flex;align-items:center;justify-content:center}
+.wk .schoollogo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .wk .tip{position:absolute;left:110px;top:720px;width:820px;min-height:250px;box-sizing:border-box;background:#fff;border-radius:28px;padding:34px 40px 40px;box-shadow:0 2px 0 rgba(30,30,30,.05)}
 .wk .tip small{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:700;color:#5f5d58}
 .wk .tip small i{width:16px;height:16px;border-radius:50%;background:var(--c,#fbb900)}
@@ -185,6 +190,8 @@ body.verberg{cursor:none}
 .staand .wk .miniklok{right:80px;top:auto;bottom:30px}
 .staand .wk .tekst{left:80px;top:240px;width:920px}
 .staand .wk h1{font-size:150px}
+.staand .wk .met-logo h1{font-size:118px}
+.staand .wk .schoollogo{width:270px;height:270px}
 .staand .wk .sub{font-size:42px;margin-top:28px}
 .staand .wk svg.vimo2d{left:40px;top:640px}
 .staand .wk .vloer{top:1446px}
@@ -841,7 +848,17 @@ body.verberg{cursor:none}
     h("div", "vloer", wk);
     if (w.klok !== false) klokken.push(h("div", "miniklok", wk, `<div class="dag"><b data-t="wd"></b><span data-t="dm"></span></div><img src="/img/streepjes.png" alt=""><span class="tijd" data-t="tijd"></span><span class="sec" data-t="sec"></span>`));
     h("div", "kop", wk, `<img class="logo" src="/img/logo.png" alt="Vanerum"><img class="str" src="/img/streepjes.png" alt="">`);
-    h("div", "tekst", wk, `<h1>${markeer(w.titel)}</h1>${w.ondertitel ? `<p class="sub">${markeer(w.ondertitel)}</p>` : ""}`);
+    const logoUrl = typeof w.schoollogo === "string" && /^\/media\/[\w-]+$|^https:\/\//.test(w.schoollogo) ? w.schoollogo : "";
+    const tk = h("div", "tekst" + (logoUrl ? " met-logo" : ""), wk, `<div class="titelrij"><h1>${markeer(w.titel)}</h1>${logoUrl ? `<div class="schoollogo"><img src="${esc(logoUrl)}" alt=""></div>` : ""}</div>${w.ondertitel ? `<p class="sub">${markeer(w.ondertitel)}</p>` : ""}`);
+    /* titel kleiner maken tot titel + ondertitel boven het weetje / Vimo passen */
+    const pas = () => {
+      const h1 = tk.querySelector("h1"); h1.style.fontSize = "";
+      const ruimte = 450;
+      let f = parseFloat(getComputedStyle(h1).fontSize);
+      while (tk.offsetHeight > ruimte && f > 64) { f -= 4; h1.style.fontSize = f + "px"; }
+    };
+    if (logoUrl) { const im = tk.querySelector(".schoollogo img"); im.onerror = () => { tk.classList.remove("met-logo"); im.parentNode.remove(); pas(); }; }
+    pas(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(pas);
     const weetjes = (w.weetjes || []).filter(Boolean);
     if (weetjes.length) {
       const tip = h("div", "tip", wk, `<small><i></i>Wist u dat…</small><p></p>`);
