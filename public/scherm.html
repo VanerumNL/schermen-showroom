@@ -64,17 +64,16 @@ body.verberg{cursor:none}
 .med .mtekst{flex:1;min-width:0}
 .med .metlogo h2{font-size:clamp(32px,min(5.6cqw,13cqh),110px)}
 .med .metlogo p{font-size:clamp(22px,min(2.8cqw,6.5cqh),48px)}
-.med .mlogo{flex:none;width:min(36cqw,58cqh);height:min(36cqw,58cqh);box-sizing:border-box;padding:min(2.4cqw,4cqh);background:#fff;border-radius:24px;display:flex;align-items:center;justify-content:center}
+.med .mlogo{flex:none;width:min(44cqw,90cqh);height:min(36cqw,58cqh);box-sizing:border-box;padding:min(2.4cqw,4cqh);background:#fff;border-radius:24px;display:flex;align-items:center;justify-content:center}
 .med .mlogo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .med .wissel.alleenlogo{justify-content:center}
-.med .alleenlogo .mlogo{width:min(80cqw,68cqh);height:min(80cqw,68cqh)}
-@container (max-aspect-ratio: 6/5){
-  .med .wissel.metlogo{flex-direction:column;align-items:flex-start;justify-content:center}
-  .med .metlogo:not(.alleenlogo) .mlogo{width:min(60cqw,34cqh);height:min(60cqw,34cqh);order:-1}
-  .med .metlogo h2{font-size:clamp(32px,min(8cqw,9cqh),130px)}
-  .med .metlogo p{font-size:clamp(24px,min(4cqw,4.8cqh),56px)}
-  .med .wissel.alleenlogo{align-items:center}
-}
+.med .alleenlogo .mlogo{width:86cqw;height:min(80cqw,68cqh)}
+/* smal of staand vak (klasse .smal via script, werkt ook zonder containerquery's): logo boven de tekst */
+.med.smal .wissel.metlogo{flex-direction:column;align-items:flex-start;justify-content:center}
+.med.smal .metlogo:not(.alleenlogo) .mlogo{width:min(86cqw,60cqh);height:min(60cqw,30cqh);order:-1}
+.med.smal .metlogo h2{font-size:clamp(32px,min(8cqw,9cqh),130px)}
+.med.smal .metlogo p{font-size:clamp(24px,min(4cqw,4.8cqh),56px)}
+.med.smal .wissel.alleenlogo{align-items:center}
 
 /* klok */
 .klokblok{align-items:center;justify-content:center;text-align:center}
@@ -328,6 +327,29 @@ body.verberg{cursor:none}
   let forceerFeest = Q.get("feest") || "";   /* ?feest=sinterklaas of ?feest=verjaardag: voorbeeld van een feest */
   const ID = Q.get("id") || (location.pathname.match(/^\/s\/([a-z0-9-]+)/) || [])[1] || "";
   const scr = document.getElementById("screen");
+
+  /* Oudere tv-browsers (o.a. sommige AbleSign-boxen) kennen cqw/cqh niet. Dan valt alles wat daarmee
+     gemaakt is terug op de standaardmaat: tekst piepklein, afbeeldingen op ware grootte. We schrijven
+     de stijlen dan om naar calc(n * var(--cqw)) en rekenen die waarden zelf uit per vak. ?geencq test dit. */
+  if (Q.has("geencq") || !(window.CSS && CSS.supports && CSS.supports("width", "1cqw"))) {
+    for (const st of document.querySelectorAll("style")) st.textContent = st.textContent.replace(/(\d*\.?\d+)cq(w|h|min|max)\b/g, "calc($1 * var(--cq$2))");
+    const zetOp = (el, b, h) => {
+      el.style.setProperty("--cqw", b / 100 + "px"); el.style.setProperty("--cqh", h / 100 + "px");
+      el.style.setProperty("--cqmin", Math.min(b, h) / 100 + "px"); el.style.setProperty("--cqmax", Math.max(b, h) / 100 + "px");
+    };
+    const zet = () => {
+      zetOp(document.documentElement, scr.clientWidth, scr.clientHeight);
+      /* containermaten gelden voor wat erin staat, dus op de kinderen zetten (niet op de container zelf) */
+      for (const c of scr.querySelectorAll(".vak,.tinhoud")) {
+        const cs = getComputedStyle(c);
+        const b = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = c.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        if (b > 0 && h > 0) for (const k of c.children) zetOp(k, b, h);
+      }
+    };
+    let wacht = 0;
+    new MutationObserver(() => { if (!wacht) wacht = requestAnimationFrame(() => { wacht = 0; zet(); }); }).observe(scr, { childList: true, subtree: true });
+    addEventListener("resize", zet);
+  }
   let ww = "";                      /* alleen in voorbeeldmodus, voor nieuws dat nog niet is opgeslagen */
   let shift = [0, 0];
   if (VOORBEELD) document.body.classList.remove("verberg");
@@ -414,6 +436,7 @@ body.verberg{cursor:none}
         later(() => {
           const tekst = (it.kop ? `<h2>${markeer(it.kop)}</h2>` : "") + (it.tekst ? `<p>${markeer(it.tekst)}</p>` : ""), lg = logoVan(it.schoollogo);
           w.className = "wissel uit" + (lg ? " metlogo" + (tekst ? "" : " alleenlogo") : "");
+          bin.classList.toggle("smal", b.clientWidth < b.clientHeight * 1.2);
           w.innerHTML = lg ? (tekst ? `<div class="mtekst">${tekst}</div>` : "") + `<div class="mlogo"><img src="${esc(lg)}" alt=""></div>` : tekst;
           if (lg) w.querySelector(".mlogo img").onerror = e => e.target.parentNode.remove();
           lab.querySelector(".tel").textContent = items.length > 1 ? `${(i - 1) % items.length + 1}/${items.length}` : "";
