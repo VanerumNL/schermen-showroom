@@ -21,10 +21,6 @@ body.verberg{cursor:none}
 .thema-geel .balk em{background:linear-gradient(transparent 64%,#fff 64% 92%,transparent 92%)}
 .balk .titel{flex:1;text-align:center;font-size:44px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .balk .ruimte{flex:1}
-.balk .titelgroep{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:26px}
-.balk .titelgroep .titel{flex:0 1 auto;min-width:0;white-space:normal;line-height:1.08;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-overflow:clip}
-.balk .schoollogo{flex:none;height:104px;width:auto;max-width:300px;box-sizing:border-box;padding:12px 18px;background:#fff;border-radius:20px;box-shadow:0 2px 0 rgba(30,30,30,.05);display:flex;align-items:center;justify-content:center}
-.balk .schoollogo img{max-height:80px;max-width:264px;object-fit:contain;display:block}
 .thema-donker .balk .logo{filter:brightness(0) invert(1)}
 .thema-geel .balk .logo,.thema-geel .logoblok .logo{filter:brightness(0)}
 
@@ -59,21 +55,6 @@ body.verberg{cursor:none}
 .med h2{margin:min(3cqw,5cqh) 0 0;font-size:clamp(36px,min(8cqw,15cqh),130px);line-height:1.02;font-weight:700;letter-spacing:0;text-wrap:balance}
 .med p{margin:min(2.4cqw,4cqh) 0 min(3cqw,5cqh);font-size:clamp(24px,min(3.6cqw,7.5cqh),56px);line-height:1.28;color:var(--ink);text-wrap:pretty}
 .med .wissel{flex:1;min-height:0;overflow:hidden}
-/* mededeling met schoollogo: groot naast de tekst, of alleen het logo */
-.med .wissel.metlogo{display:flex;align-items:center;gap:min(4cqw,6cqh)}
-.med .mtekst{flex:1;min-width:0}
-.med .metlogo h2{font-size:clamp(32px,min(5.6cqw,13cqh),110px)}
-.med .metlogo p{font-size:clamp(22px,min(2.8cqw,6.5cqh),48px)}
-.med .mlogo{flex:none;width:min(44cqw,90cqh);height:min(36cqw,58cqh);box-sizing:border-box;padding:min(2.4cqw,4cqh);background:#fff;border-radius:24px;display:flex;align-items:center;justify-content:center}
-.med .mlogo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-.med .wissel.alleenlogo{justify-content:center}
-.med .alleenlogo .mlogo{width:86cqw;height:min(80cqw,68cqh)}
-/* smal of staand vak (klasse .smal via script, werkt ook zonder containerquery's): logo boven de tekst */
-.med.smal .wissel.metlogo{flex-direction:column;align-items:flex-start;justify-content:center}
-.med.smal .metlogo:not(.alleenlogo) .mlogo{width:min(86cqw,60cqh);height:min(60cqw,30cqh);order:-1}
-.med.smal .metlogo h2{font-size:clamp(32px,min(8cqw,9cqh),130px)}
-.med.smal .metlogo p{font-size:clamp(24px,min(4cqw,4.8cqh),56px)}
-.med.smal .wissel.alleenlogo{align-items:center}
 
 /* klok */
 .klokblok{align-items:center;justify-content:center;text-align:center}
@@ -177,11 +158,6 @@ body.verberg{cursor:none}
 .wk .tekst{position:absolute;left:110px;top:250px;width:860px}
 .wk h1{margin:0;font-weight:700;font-size:150px;line-height:.98;letter-spacing:0;text-wrap:balance}
 .wk .sub{margin:34px 0 0;font-size:46px;line-height:1.25;color:#2e3033}
-.wk .titelrij{display:flex;align-items:center;gap:40px}
-.wk .titelrij h1{flex:1;min-width:0}
-.wk .met-logo h1{font-size:112px;line-height:1.02}
-.wk .schoollogo{flex:none;width:220px;height:220px;box-sizing:border-box;padding:22px;background:#fff;border-radius:28px;box-shadow:0 2px 0 rgba(30,30,30,.05);display:flex;align-items:center;justify-content:center}
-.wk .schoollogo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .wk .tip{position:absolute;left:110px;top:720px;width:820px;min-height:250px;box-sizing:border-box;background:#fff;border-radius:28px;padding:34px 40px 40px;box-shadow:0 2px 0 rgba(30,30,30,.05)}
 .wk .tip small{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:700;color:#5f5d58}
 .wk .tip small i{width:16px;height:16px;border-radius:50%;background:var(--c,#fbb900)}
@@ -196,9 +172,6 @@ body.verberg{cursor:none}
 .staand .balk .logo{height:42px}
 .staand .balk .str{height:34px}
 .staand .balk .titel{order:3;flex:1 0 100%;text-align:left;font-size:52px;white-space:normal;line-height:1.1}
-.staand .balk .titelgroep{order:3;flex:1 0 100%;justify-content:space-between;gap:22px}
-.staand .balk .titelgroep .titel{order:0;flex:1 1 auto}
-.staand .balk .schoollogo{height:120px}
 .staand .balk .miniklok{margin-left:auto;padding:12px 24px}
 .staand .balk .miniklok img{margin:0 18px;height:24px}
 .staand .balk .miniklok .tijd{font-size:34px}
@@ -212,8 +185,6 @@ body.verberg{cursor:none}
 .staand .wk .miniklok{right:80px;top:auto;bottom:30px}
 .staand .wk .tekst{left:80px;top:240px;width:920px}
 .staand .wk h1{font-size:150px}
-.staand .wk .met-logo h1{font-size:118px}
-.staand .wk .schoollogo{width:270px;height:270px}
 .staand .wk .sub{font-size:42px;margin-top:28px}
 .staand .wk svg.vimo2d{left:40px;top:640px}
 .staand .wk .vloer{top:1446px}
@@ -327,29 +298,6 @@ body.verberg{cursor:none}
   let forceerFeest = Q.get("feest") || "";   /* ?feest=sinterklaas of ?feest=verjaardag: voorbeeld van een feest */
   const ID = Q.get("id") || (location.pathname.match(/^\/s\/([a-z0-9-]+)/) || [])[1] || "";
   const scr = document.getElementById("screen");
-
-  /* Oudere tv-browsers (o.a. sommige AbleSign-boxen) kennen cqw/cqh niet. Dan valt alles wat daarmee
-     gemaakt is terug op de standaardmaat: tekst piepklein, afbeeldingen op ware grootte. We schrijven
-     de stijlen dan om naar calc(n * var(--cqw)) en rekenen die waarden zelf uit per vak. ?geencq test dit. */
-  if (Q.has("geencq") || !(window.CSS && CSS.supports && CSS.supports("width", "1cqw"))) {
-    for (const st of document.querySelectorAll("style")) st.textContent = st.textContent.replace(/(\d*\.?\d+)cq(w|h|min|max)\b/g, "calc($1 * var(--cq$2))");
-    const zetOp = (el, b, h) => {
-      el.style.setProperty("--cqw", b / 100 + "px"); el.style.setProperty("--cqh", h / 100 + "px");
-      el.style.setProperty("--cqmin", Math.min(b, h) / 100 + "px"); el.style.setProperty("--cqmax", Math.max(b, h) / 100 + "px");
-    };
-    const zet = () => {
-      zetOp(document.documentElement, scr.clientWidth, scr.clientHeight);
-      /* containermaten gelden voor wat erin staat, dus op de kinderen zetten (niet op de container zelf) */
-      for (const c of scr.querySelectorAll(".vak,.tinhoud")) {
-        const cs = getComputedStyle(c);
-        const b = c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = c.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-        if (b > 0 && h > 0) for (const k of c.children) zetOp(k, b, h);
-      }
-    };
-    let wacht = 0;
-    new MutationObserver(() => { if (!wacht) wacht = requestAnimationFrame(() => { wacht = 0; zet(); }); }).observe(scr, { childList: true, subtree: true });
-    addEventListener("resize", zet);
-  }
   let ww = "";                      /* alleen in voorbeeldmodus, voor nieuws dat nog niet is opgeslagen */
   let shift = [0, 0];
   if (VOORBEELD) document.body.classList.remove("verberg");
@@ -423,7 +371,7 @@ body.verberg{cursor:none}
 
     mededelingen(b, v, kleurIdx) {
       const bin = h("div", "binnen med", b);
-      const items = (v.items || []).filter(it => (it.kop || it.tekst || logoVan(it.schoollogo)) && vandaagGeldig(it));
+      const items = (v.items || []).filter(it => (it.kop || it.tekst) && vandaagGeldig(it));
       const lab = h("div", "label", bin, `<i></i>${esc(v.titel || "Mededelingen")}<span class="tel"></span>`);
       lab.style.setProperty("--c", KLEUREN[kleurIdx % 4]);
       const w = h("div", "wissel", bin), sec = Math.max(4, +v.seconden || 12);
@@ -434,11 +382,7 @@ body.verberg{cursor:none}
         const it = items[i % items.length]; i++;
         w.classList.add("uit");
         later(() => {
-          const tekst = (it.kop ? `<h2>${markeer(it.kop)}</h2>` : "") + (it.tekst ? `<p>${markeer(it.tekst)}</p>` : ""), lg = logoVan(it.schoollogo);
-          w.className = "wissel uit" + (lg ? " metlogo" + (tekst ? "" : " alleenlogo") : "");
-          bin.classList.toggle("smal", b.clientWidth < b.clientHeight * 1.2);
-          w.innerHTML = lg ? (tekst ? `<div class="mtekst">${tekst}</div>` : "") + `<div class="mlogo"><img src="${esc(lg)}" alt=""></div>` : tekst;
-          if (lg) w.querySelector(".mlogo img").onerror = e => e.target.parentNode.remove();
+          w.innerHTML = (it.kop ? `<h2>${markeer(it.kop)}</h2>` : "") + (it.tekst ? `<p>${markeer(it.tekst)}</p>` : "");
           lab.querySelector(".tel").textContent = items.length > 1 ? `${(i - 1) % items.length + 1}/${items.length}` : "";
           w.classList.remove("uit"); if (start) start();
         }, items.length > 1 ? 600 : 0);
@@ -662,7 +606,7 @@ body.verberg{cursor:none}
       laad(); elke(laad, 10 * 60000);
     } else {
       const items = [];
-      for (const v of Object.values(s.vakken || {})) if (v && v.type === "mededelingen") (v.items || []).filter(vandaagGeldig).forEach(it => { const t = [it.kop, it.tekst].filter(Boolean).join(": ").replace(/\*/g, ""); if (t) items.push(t); });
+      for (const v of Object.values(s.vakken || {})) if (v && v.type === "mededelingen") (v.items || []).filter(vandaagGeldig).forEach(it => items.push([it.kop, it.tekst].filter(Boolean).join(": ")));
       zet((s.band.teksten || []).filter(Boolean).concat(items));
     }
   }
@@ -782,29 +726,7 @@ body.verberg{cursor:none}
     if (s.balk && s.balk.aan) {
       const bk = h("div", "balk", scr);
       if (s.balk.logo !== false) bk.innerHTML = `<img class="logo" src="/img/logo.png" alt="Vanerum"><img class="str" src="/img/streepjes.png" alt="">`;
-      const blogo = logoVan(s.balk.schoollogo);
-      if (blogo) {
-        const g = h("div", "titelgroep", bk, `${s.balk.titel ? `<span class="titel">${markeer(s.balk.titel)}</span>` : ""}<span class="schoollogo"><img src="${esc(blogo)}" alt=""></span>`);
-        g.querySelector("img").onerror = e => e.target.parentNode.remove();
-        /* lange titel naast het logo: eerst kleiner (tot 32 px) op één regel, anders over twee regels van 32 px */
-        const t = g.querySelector(".titel");
-        if (t && !staand) {
-          const pas = () => {
-            const lg = g.querySelector(".schoollogo"), vrij = g.clientWidth - (lg ? lg.offsetWidth + 26 : 0);
-            Object.assign(t.style, { fontSize: "", whiteSpace: "nowrap", display: "block", flex: "none" });
-            let f = parseFloat(getComputedStyle(t).fontSize);
-            while (t.offsetWidth > vrij && f > 32) { f -= 2; t.style.fontSize = f + "px"; }
-            const past = t.offsetWidth <= vrij;
-            Object.assign(t.style, { display: "", flex: "", whiteSpace: past ? "nowrap" : "" });
-            if (!past) t.style.fontSize = "32px";
-          };
-          pas(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(pas);
-          g.querySelector("img").addEventListener("load", pas);
-          /* de klok vult zich later, dan wordt de ruimte kleiner */
-          let br = 0; if (window.ResizeObserver) new ResizeObserver(() => { const w = g.clientWidth; if (w !== br) { br = w; pas(); } }).observe(g);
-          setTimeout(pas, 1500);
-        }
-      } else h("div", s.balk.titel ? "titel" : "ruimte", bk, s.balk.titel ? markeer(s.balk.titel) : "");
+      h("div", s.balk.titel ? "titel" : "ruimte", bk, s.balk.titel ? markeer(s.balk.titel) : "");
       if (s.balk.klok !== false) {
         const k = h("div", "miniklok", bk, `<div class="dag"><b data-t="wd"></b><span data-t="dm"></span></div><img src="/img/streepjes.png" alt=""><span class="tijd" data-t="tijd"></span><span class="sec" data-t="sec"></span>`);
         klokken.push(k);
@@ -900,7 +822,7 @@ body.verberg{cursor:none}
     /* elke 10 minuten kijken of het feest wisselt (middernacht, einde van het seizoen) */
     elke(() => { if (feestSleutel(VF.actiefFeest(new Date(), s.feest, forceerFeest)) !== sleutel) teken(huidig); }, 600000);
     if (!r) return;
-    const laag = h("div", "feest", scr, randVan(r, s) + (r.feest.id === "verjaardag" ? `<div class="feest-label${!staand && s.sjabloon !== "welkom" && s.balk && s.balk.aan && !s.balk.titel && !logoVan(s.balk.schoollogo) ? " inbalk" : ""}">Fijne verjaardag, ${esc(r.naam)}!</div>` : ""));
+    const laag = h("div", "feest", scr, randVan(r, s) + (r.feest.id === "verjaardag" ? `<div class="feest-label${!staand && s.sjabloon !== "welkom" && s.balk && s.balk.aan && !s.balk.titel ? " inbalk" : ""}">Fijne verjaardag, ${esc(r.naam)}!</div>` : ""));
     laag.style.setProperty("--feest-onder", s.sjabloon !== "welkom" && s.band && s.band.aan ? "100px" : "4px");
     if (r.feest.streepjes) { const u = STREEP(r.feest.streepjes); scr.querySelectorAll('img[src="/img/streepjes.png"]').forEach(i => { i.src = u; }); }
     if (s.feest && s.feest.moment && !VOORBEELD) {
@@ -913,26 +835,13 @@ body.verberg{cursor:none}
     }
   }
 
-  /* alleen eigen uploads of https-adressen als schoollogo */
-  function logoVan(u) { return typeof u === "string" && /^\/media\/[\w-]+$|^https:\/\//.test(u) ? u : ""; }
-
   function tekenWelkom(s) {
     const w = Object.assign(VS.WELKOM_STD(), s.welkom || {});
     const wk = h("div", "wk", scr);
     h("div", "vloer", wk);
     if (w.klok !== false) klokken.push(h("div", "miniklok", wk, `<div class="dag"><b data-t="wd"></b><span data-t="dm"></span></div><img src="/img/streepjes.png" alt=""><span class="tijd" data-t="tijd"></span><span class="sec" data-t="sec"></span>`));
     h("div", "kop", wk, `<img class="logo" src="/img/logo.png" alt="Vanerum"><img class="str" src="/img/streepjes.png" alt="">`);
-    const logoUrl = logoVan(w.schoollogo);
-    const tk = h("div", "tekst" + (logoUrl ? " met-logo" : ""), wk, `<div class="titelrij"><h1>${markeer(w.titel)}</h1>${logoUrl ? `<div class="schoollogo"><img src="${esc(logoUrl)}" alt=""></div>` : ""}</div>${w.ondertitel ? `<p class="sub">${markeer(w.ondertitel)}</p>` : ""}`);
-    /* titel kleiner maken tot titel + ondertitel boven het weetje / Vimo passen */
-    const pas = () => {
-      const h1 = tk.querySelector("h1"); h1.style.fontSize = "";
-      const ruimte = 450;
-      let f = parseFloat(getComputedStyle(h1).fontSize);
-      while (tk.offsetHeight > ruimte && f > 64) { f -= 4; h1.style.fontSize = f + "px"; }
-    };
-    if (logoUrl) { const im = tk.querySelector(".schoollogo img"); im.onerror = () => { tk.classList.remove("met-logo"); im.parentNode.remove(); pas(); }; }
-    pas(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(pas);
+    h("div", "tekst", wk, `<h1>${markeer(w.titel)}</h1>${w.ondertitel ? `<p class="sub">${markeer(w.ondertitel)}</p>` : ""}`);
     const weetjes = (w.weetjes || []).filter(Boolean);
     if (weetjes.length) {
       const tip = h("div", "tip", wk, `<small><i></i>Wist u dat…</small><p></p>`);
