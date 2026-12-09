@@ -59,6 +59,22 @@ body.verberg{cursor:none}
 .med h2{margin:min(3cqw,5cqh) 0 0;font-size:clamp(36px,min(8cqw,15cqh),130px);line-height:1.02;font-weight:700;letter-spacing:0;text-wrap:balance}
 .med p{margin:min(2.4cqw,4cqh) 0 min(3cqw,5cqh);font-size:clamp(24px,min(3.6cqw,7.5cqh),56px);line-height:1.28;color:var(--ink);text-wrap:pretty}
 .med .wissel{flex:1;min-height:0;overflow:hidden}
+/* mededeling met schoollogo: groot naast de tekst, of alleen het logo */
+.med .wissel.metlogo{display:flex;align-items:center;gap:min(4cqw,6cqh)}
+.med .mtekst{flex:1;min-width:0}
+.med .metlogo h2{font-size:clamp(32px,min(5.6cqw,13cqh),110px)}
+.med .metlogo p{font-size:clamp(22px,min(2.8cqw,6.5cqh),48px)}
+.med .mlogo{flex:none;width:min(36cqw,58cqh);height:min(36cqw,58cqh);box-sizing:border-box;padding:min(2.4cqw,4cqh);background:#fff;border-radius:24px;display:flex;align-items:center;justify-content:center}
+.med .mlogo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.med .wissel.alleenlogo{justify-content:center}
+.med .alleenlogo .mlogo{width:min(80cqw,68cqh);height:min(80cqw,68cqh)}
+@container (max-aspect-ratio: 6/5){
+  .med .wissel.metlogo{flex-direction:column;align-items:flex-start;justify-content:center}
+  .med .metlogo:not(.alleenlogo) .mlogo{width:min(60cqw,34cqh);height:min(60cqw,34cqh);order:-1}
+  .med .metlogo h2{font-size:clamp(32px,min(8cqw,9cqh),130px)}
+  .med .metlogo p{font-size:clamp(24px,min(4cqw,4.8cqh),56px)}
+  .med .wissel.alleenlogo{align-items:center}
+}
 
 /* klok */
 .klokblok{align-items:center;justify-content:center;text-align:center}
@@ -385,7 +401,7 @@ body.verberg{cursor:none}
 
     mededelingen(b, v, kleurIdx) {
       const bin = h("div", "binnen med", b);
-      const items = (v.items || []).filter(it => (it.kop || it.tekst) && vandaagGeldig(it));
+      const items = (v.items || []).filter(it => (it.kop || it.tekst || logoVan(it.schoollogo)) && vandaagGeldig(it));
       const lab = h("div", "label", bin, `<i></i>${esc(v.titel || "Mededelingen")}<span class="tel"></span>`);
       lab.style.setProperty("--c", KLEUREN[kleurIdx % 4]);
       const w = h("div", "wissel", bin), sec = Math.max(4, +v.seconden || 12);
@@ -396,7 +412,10 @@ body.verberg{cursor:none}
         const it = items[i % items.length]; i++;
         w.classList.add("uit");
         later(() => {
-          w.innerHTML = (it.kop ? `<h2>${markeer(it.kop)}</h2>` : "") + (it.tekst ? `<p>${markeer(it.tekst)}</p>` : "");
+          const tekst = (it.kop ? `<h2>${markeer(it.kop)}</h2>` : "") + (it.tekst ? `<p>${markeer(it.tekst)}</p>` : ""), lg = logoVan(it.schoollogo);
+          w.className = "wissel uit" + (lg ? " metlogo" + (tekst ? "" : " alleenlogo") : "");
+          w.innerHTML = lg ? (tekst ? `<div class="mtekst">${tekst}</div>` : "") + `<div class="mlogo"><img src="${esc(lg)}" alt=""></div>` : tekst;
+          if (lg) w.querySelector(".mlogo img").onerror = e => e.target.parentNode.remove();
           lab.querySelector(".tel").textContent = items.length > 1 ? `${(i - 1) % items.length + 1}/${items.length}` : "";
           w.classList.remove("uit"); if (start) start();
         }, items.length > 1 ? 600 : 0);
@@ -620,7 +639,7 @@ body.verberg{cursor:none}
       laad(); elke(laad, 10 * 60000);
     } else {
       const items = [];
-      for (const v of Object.values(s.vakken || {})) if (v && v.type === "mededelingen") (v.items || []).filter(vandaagGeldig).forEach(it => items.push([it.kop, it.tekst].filter(Boolean).join(": ")));
+      for (const v of Object.values(s.vakken || {})) if (v && v.type === "mededelingen") (v.items || []).filter(vandaagGeldig).forEach(it => { const t = [it.kop, it.tekst].filter(Boolean).join(": ").replace(/\*/g, ""); if (t) items.push(t); });
       zet((s.band.teksten || []).filter(Boolean).concat(items));
     }
   }

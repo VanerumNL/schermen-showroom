@@ -1089,6 +1089,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--geel);outline-of
           d.innerHTML = `<div class="kop"><span>Bericht ${i + 1}</span><button class="icoon" type="button" data-a="op" title="Omhoog" aria-label="Omhoog">↑</button><button class="icoon" type="button" data-a="neer" title="Omlaag" aria-label="Omlaag">↓</button><button class="icoon" type="button" data-a="weg" title="Verwijderen" aria-label="Verwijderen">✕</button></div>`;
           veld(d, "Kop", invoer(it, "kop", "text", { maxLength: 80 }));
           veld(d, "Tekst", invoer(it, "tekst", "textarea", { maxLength: 300 }));
+          schoollogoVeld(d, it, "Staat groot naast de tekst van dit bericht. Laat kop en tekst leeg, dan vult alleen het logo het vak.");
           const rr = document.createElement("div"); rr.className = "rij2"; d.appendChild(rr);
           veld(rr, "Tonen vanaf", invoer(it, "van", "date"));
           veld(rr, "Tonen tot en met", invoer(it, "tot", "date"));
